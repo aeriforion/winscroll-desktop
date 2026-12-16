@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WinScroll-Desktop — Virtual Desktop & Window Shortcuts for Windows</title>
+    <meta name="description"
+        content="A lightweight Windows 10 & 11 utility for Virtual Desktop navigation with Win+Scroll, instant window management, and a Windows 11 Fluent UI.">
+    <!-- Favicon & Apple Touch Icon (turunan dari Assets/icon.png) -->
+    <link rel="icon" href="./Assets/favicon.ico" sizes="16x16 32x32 48x48">
+    <!-- Favicon Tab Browser (diisi otomatis dari SITE_ASSETS.favicon) -->
+    <link id="siteFavicon" rel="icon" type="image/png" sizes="32x32" href="./Assets/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./Assets/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./Assets/apple-touch-icon.png">
+    <meta name="theme-color" content="#EEF2F7">
+
+    <!-- Social Preview (OG / Twitter Card) -->
+    <!-- Catatan: ganti URL relatif di bawah dengan URL absolut (https://domain-anda/...) saat sudah online -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WinScroll Desktop">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="id_ID">
+    <meta property="og:title" content="WinScroll-Desktop — Virtual Desktop & Window Shortcuts for Windows">
+    <meta property="og:description"
+        content="A lightweight Windows 10 & 11 utility for Virtual Desktop navigation with Win+Scroll, instant window management, and a Windows 11 Fluent UI.">
+    <meta property="og:image" content="./Assets/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="WinScroll Desktop — Virtual Desktop & Window Shortcuts for Windows">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="WinScroll-Desktop — Virtual Desktop & Window Shortcuts for Windows">
+    <meta name="twitter:description"
+        content="Win + Scroll to switch Virtual Desktops, Win + 1–9 to jump instantly, and effortless window management.">
+    <meta name="twitter:image" content="./Assets/og-image.png">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Google Sans Flex (Variable Font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,100..900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Google Sans Flex"', '"Segoe UI Variable"', '"Segoe UI"', 'sans-serif'],
+                    },
+                    colors: {
+                        win: {
+                            bg: '#EEF2F7',
+                            surface: '#FFFFFF',
+                            border: '#D5DEE8',
+                            primary: '#0067C0',
+                            primaryHover: '#005A9E',
+                            text: '#181E29',
+                            subtext: '#4B5565',
+                            winBg: '#DDE3EB',
+                            winChrome: '#D3DCE6',
+                        }
+                    },
+                    boxShadow: {
+                        'mica-card': '0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03)',
+                        'win-window': '0 20px 44px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Google Sans Flex', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+            font-optical-sizing: auto;
+            background: linear-gradient(180deg, #E6ECF3 0%, #EEF2F7 260px, #F3F6FA 100%);
+            color: #181E29;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Tuts Keyboard Fisik Bergaya Windows 11 */
+        .kbd-key {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #181E29;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F4F6F9 100%);
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            box-shadow: 0 1.5px 0 #B6C2D1, inset 0 1px 0 #FFFFFF;
+            min-width: 26px;
+            height: 26px;
+            line-height: 1;
+            user-select: none;
+        }
+
+        /* Live UI Simulator: Windows 11 Toggle Switch */
+        .win-toggle {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            width: 38px;
+            height: 20px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .win-toggle.off {
+            background-color: #F8FAFC;
+            border: 1.5px solid #64748B;
+        }
+
+        .win-toggle.off:hover {
+            background-color: #E2E8F0;
+        }
+
+        .win-toggle.on {
+            background-color: #0067C0;
+            border: 1px solid #0067C0;
+        }
+
+        .win-toggle.on:hover {
+            background-color: #005A9E;
+        }
+
+        .win-toggle-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+        }
+
+        .win-toggle.off .win-toggle-thumb {
+            background-color: #5F6368;
+            transform: translateX(3px);
+        }
+
+        .win-toggle.on .win-toggle-thumb {
+            background-color: #FFFFFF;
+            transform: translateX(21px);
+        }
+
+        /* Live UI Simulator: Windows 11 Checkbox */
+        .win-checkbox {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 1px solid #8A8A8A;
+            border-radius: 4px;
+            background-color: #FFFFFF;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .win-checkbox:checked {
+            background-color: #0067C0;
+            border-color: #0067C0;
+        }
+
+        .win-checkbox:checked::after {
+            content: '';
+            width: 4px;
+            height: 8px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            margin-bottom: 2px;
+        }
+
+        /* Live UI Simulator: Disabled States & Scrollbar */
+        .ui-feature-card {
+            transition: opacity 0.2s ease;
+        }
+
+        .ui-feature-card.disabled-card .card-body-controls {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .app-disabled .live-ui-cards-area {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .live-ui-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .live-ui-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .live-ui-scroll::-webkit-scrollbar-thumb {
+            background: #B8C4D4;
+            border-radius: 9999px;
+        }
+
+        .live-ui-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-win-primary selection:text-white">
+
+    <!-- =========================================================
+         1. TOP BAR (WINDOWS 11 MICA LIGHT)
+         ========================================================= -->
+    <header class="sticky top-0 z-40 w-full bg-[#EEF2F7]/85 backdrop-blur-md border-b border-win-border">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <a href="#top" class="flex items-center gap-2.5 focus:outline-none">
+                <span data-asset="appLogo" class="w-7 h-7 shrink-0 inline-flex items-center justify-center">
+                    <svg class="w-full h-full" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"
+                        aria-label="WinScroll Desktop Logo">
+                        <defs>
+                            <linearGradient id="logo-grad-nav" x1="12" y1="8" x2="88" y2="92"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#1CB5E8" />
+                                <stop offset="48%" stop-color="#4A72C4" />
+                                <stop offset="100%" stop-color="#6B449E" />
+                            </linearGradient>
+                        </defs>
+                        <path
+                            d="M18 10C22 2 27 0 31 0C39 0 43 8.5 50 8.5C57 8.5 61 0 69 0C73 0 78 2 82 10L87 34C96 36 100 42 100 50C100 58 96 64 87 66L82 90C78 98 73 100 69 100C61 100 57 91.5 50 91.5C43 91.5 39 100 31 100C27 100 22 98 18 90L13 66C4 64 0 58 0 50C0 42 4 36 13 34Z"
+                            fill="#3B5BA5" />
+                        <rect x="12" y="8" width="34" height="37.5" rx="4.5" fill="url(#logo-grad-nav)" />
+                        <rect x="54" y="8" width="34" height="37.5" rx="4.5" fill="url(#logo-grad-nav)" />
+                        <rect x="12" y="54.5" width="34" height="37.5" rx="4.5" fill="url(#logo-grad-nav)" />
+                        <rect x="54" y="54.5" width="34" height="37.5" rx="4.5" fill="url(#logo-grad-nav)" />
+                        <path d="M35 33.5L20.5 50L35 66.5M65 33.5L79.5 50L65 66.5M22 50H78" stroke="#FFFFFF"
+                            stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="text-[15px] font-bold tracking-tight text-win-text">WinScroll-<span
+                        class="text-win-primary">Desktop</span></span>
+            </a>
+
+            <!-- Concise Navigation -->
+            <nav class="hidden md:flex items-center gap-6 text-[13px] font-medium text-win-subtext">
+                <a href="#shortcuts" class="hover:text-win-text transition-colors" data-i18n="navShortcuts">Shortcuts</a>
+                <a href="#download" class="hover:text-win-text transition-colors" data-i18n="navDownload">Download</a>
+                <a href="#support" class="hover:text-win-text transition-colors" data-i18n="navSupport">Support</a>
+            </nav>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2">
+                <button id="langToggleBtn" onclick="toggleLanguage()"
+                    class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-win-border text-xs font-semibold text-win-text flex items-center gap-1.5 transition-colors"
+                    title="Switch Language">
+                    <svg class="w-3.5 h-3.5 text-win-primary" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" />
+                        <path
+                            d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                    </svg>
+                    <span id="langBadge">EN</span>
+                </button>
+
+                <a data-store-link href="ms-windows-store://pdp/?productid=9pjhv7nhd48z"
+                    class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-win-primary hover:bg-win-primaryHover text-white text-xs font-semibold transition-colors">
+                    <span data-asset="store" data-asset-alt="Microsoft Store"
+                        class="w-3.5 h-3.5 shrink-0 inline-flex items-center justify-center">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                            <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                            <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                            <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                        </svg>
+                    </span>
+                    <span data-i18n="navCta">Microsoft Store</span>
+                </a>
+
+                <!-- Mobile Menu Toggle -->
+                <button onclick="toggleMobileMenu()"
+                    class="md:hidden p-1.5 rounded-lg bg-white border border-win-border text-win-subtext"
+                    aria-label="Menu">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-win-border bg-white px-4 py-2.5 space-y-1">
+            <a href="#shortcuts" onclick="toggleMobileMenu()"
+                class="block px-3 py-2 rounded-lg text-sm font-medium text-win-text hover:bg-slate-100"
+                data-i18n="navShortcuts">Shortcuts</a>
+            <a href="#download" onclick="toggleMobileMenu()"
+                class="block px-3 py-2 rounded-lg text-sm font-medium text-win-text hover:bg-slate-100"
+                data-i18n="navDownload">Download</a>
+            <a href="#support" onclick="toggleMobileMenu()"
+                class="block px-3 py-2 rounded-lg text-sm font-medium text-win-text hover:bg-slate-100"
+                data-i18n="navSupport">Support</a>
+        </div>
+    </header>
+
+    <main id="top" class="max-w-5xl mx-auto px-4 sm:px-6">
+
+        <!-- =========================================================
+             2. HERO SPLIT: VALUE PROP + LIVE UI SIMULATOR
+             ========================================================= -->
+        <section class="py-10 lg:py-14 border-b border-win-border/80">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+                <!-- Left Column: Direct Copy & Actions -->
+                <div class="lg:col-span-5 space-y-5">
+                    <h1
+                        class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-win-text leading-[1.12]">
+                        WinScroll-<span class="text-win-primary">Desktop</span>
+                    </h1>
+
+                    <p class="text-[15px] sm:text-base text-win-subtext leading-relaxed" data-i18n="heroDesc">
+                        A lightweight Windows 10 & 11 utility to switch Virtual Desktops with <strong
+                            class="text-win-text font-semibold">Win + Scroll</strong>, drag any window from anywhere,
+                        and toggle the taskbar effortlessly.
+                    </p>
+
+                    <!-- Primary & Secondary Buttons -->
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                        <a data-store-link href="ms-windows-store://pdp/?productid=9pjhv7nhd48z"
+                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-win-primary hover:bg-win-primaryHover text-white font-semibold text-sm transition-colors shadow-xs">
+                            <span data-asset="store" data-asset-alt="Microsoft Store"
+                                class="w-4 h-4 shrink-0 inline-flex items-center justify-center">
+                                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                    <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                    <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                    <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                    <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                </svg>
+                            </span>
+                            <span data-i18n="heroCtaPrimary">Download Direct from Microsoft Store</span>
+                        </a>
+                        <a href="https://github.com/aeriforion/winscroll-desktop" target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 border border-win-border text-win-text font-semibold text-sm transition-colors shadow-2xs">
+                            <svg data-asset="github" data-asset-alt="GitHub" class="w-4 h-4 text-slate-700"
+                                fill="currentColor" viewBox="0 0 24 24">
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                            </svg>
+                            <span>GitHub</span>
+                        </a>
+                    </div>
+
+                    <!-- Compact System Line -->
+                    <p class="text-xs text-win-subtext font-medium pt-1" data-i18n="heroSystemLine">
+                        Windows 10 & 11 (x64) • MSIX v2.2.30.0 • Runs in System Tray
+                    </p>
+                </div>
+
+                <!-- Right Column: Authentic Live UI Simulator -->
+                <div class="lg:col-span-7">
+                    <div id="liveAppWindow"
+                        class="w-full max-w-[520px] lg:ml-auto bg-win-winBg text-[#1A1A1A] rounded-xl shadow-win-window border border-slate-400/50 overflow-hidden flex flex-col">
+
+                        <!-- Windows 11 Title Bar -->
+                        <div
+                            class="h-9 bg-win-winChrome px-3.5 flex items-center justify-between select-none border-b border-slate-300/90">
+                            <div class="flex items-center gap-2">
+                                <span data-asset="appLogo"
+                                    class="w-4 h-4 shrink-0 inline-flex items-center justify-center">
+                                    <svg class="w-full h-full" viewBox="0 0 100 100" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <linearGradient id="logo-grad-ui-mini" x1="12" y1="8" x2="88" y2="92"
+                                                gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#1CB5E8" />
+                                                <stop offset="48%" stop-color="#4A72C4" />
+                                                <stop offset="100%" stop-color="#6B449E" />
+                                            </linearGradient>
+                                        </defs>
+                                        <path
+                                            d="M18 10C22 2 27 0 31 0C39 0 43 8.5 50 8.5C57 8.5 61 0 69 0C73 0 78 2 82 10L87 34C96 36 100 42 100 50C100 58 96 64 87 66L82 90C78 98 73 100 69 100C61 100 57 91.5 50 91.5C43 91.5 39 100 31 100C27 100 22 98 18 90L13 66C4 64 0 58 0 50C0 42 4 36 13 34Z"
+                                            fill="#3B5BA5" />
+                                        <rect x="12" y="8" width="34" height="37.5" rx="4.5"
+                                            fill="url(#logo-grad-ui-mini)" />
+                                        <rect x="54" y="8" width="34" height="37.5" rx="4.5"
+                                            fill="url(#logo-grad-ui-mini)" />
+                                        <rect x="12" y="54.5" width="34" height="37.5" rx="4.5"
+                                            fill="url(#logo-grad-ui-mini)" />
+                                        <rect x="54" y="54.5" width="34" height="37.5" rx="4.5"
+                                            fill="url(#logo-grad-ui-mini)" />
+                                        <path d="M35 33.5L20.5 50L35 66.5M65 33.5L79.5 50L65 66.5M22 50H78"
+                                            stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                    </svg>
+                                </span>
+                                <span class="text-xs text-slate-700 font-medium">WinScroll Desktop</span>
+                                <span
+                                    class="px-1.5 py-0.5 rounded bg-white/75 border border-slate-300/80 text-[10px] font-semibold text-win-primary"
+                                    data-i18n="uiLiveBadge">Live UI</span>
+                            </div>
+                            <div class="flex items-center gap-0.5">
+                                <button onclick="uiAddTranslatedLog('uiLogMinTray')" title="Minimize"
+                                    class="w-7 h-6 rounded hover:bg-black/5 flex items-center justify-center text-slate-600 transition-colors">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.5"
+                                        viewBox="0 0 24 24">
+                                        <path d="M5 12h14" />
+                                    </svg>
+                                </button>
+                                <button onclick="uiAddTranslatedLog('uiLogOptimal')" title="Maximize"
+                                    class="w-7 h-6 rounded hover:bg-black/5 flex items-center justify-center text-slate-600 transition-colors">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.5"
+                                        viewBox="0 0 24 24">
+                                        <rect x="5" y="5" width="14" height="14" rx="1.5" />
+                                    </svg>
+                                </button>
+                                <button onclick="uiAddTranslatedLog('uiLogRunTray')" title="Close"
+                                    class="w-7 h-6 rounded hover:bg-red-500 hover:text-white flex items-center justify-center text-slate-600 transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5"
+                                        viewBox="0 0 24 24">
+                                        <path d="M6 6l12 12M18 6L6 18" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- App Header + Master Switch -->
+                        <div class="px-3.5 pt-3 pb-2.5 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span data-asset="appLogo"
+                                    class="w-10 h-10 shrink-0 inline-flex items-center justify-center">
+                                    <svg class="w-full h-full" viewBox="0 0 100 100" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <linearGradient id="logo-grad-ui-main" x1="12" y1="8" x2="88" y2="92"
+                                                gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#1CB5E8" />
+                                                <stop offset="48%" stop-color="#4A72C4" />
+                                                <stop offset="100%" stop-color="#6B449E" />
+                                            </linearGradient>
+                                        </defs>
+                                        <path
+                                            d="M18 10C22 2 27 0 31 0C39 0 43 8.5 50 8.5C57 8.5 61 0 69 0C73 0 78 2 82 10L87 34C96 36 100 42 100 50C100 58 96 64 87 66L82 90C78 98 73 100 69 100C61 100 57 91.5 50 91.5C43 91.5 39 100 31 100C27 100 22 98 18 90L13 66C4 64 0 58 0 50C0 42 4 36 13 34Z"
+                                            fill="#3B5BA5" />
+                                        <rect x="12" y="8" width="34" height="37.5" rx="4.5"
+                                            fill="url(#logo-grad-ui-main)" />
+                                        <rect x="54" y="8" width="34" height="37.5" rx="4.5"
+                                            fill="url(#logo-grad-ui-main)" />
+                                        <rect x="12" y="54.5" width="34" height="37.5" rx="4.5"
+                                            fill="url(#logo-grad-ui-main)" />
+                                        <rect x="54" y="54.5" width="34" height="37.5" rx="4.5"
+                                            fill="url(#logo-grad-ui-main)" />
+                                        <path d="M35 33.5L20.5 50L35 66.5M65 33.5L79.5 50L65 66.5M22 50H78"
+                                            stroke="#FFFFFF" stroke-width="5.8" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <div class="text-[15px] font-bold text-[#1A1A1A] leading-tight">WinScroll Desktop
+                                    </div>
+                                    <div class="flex items-center gap-1.5 mt-0.5">
+                                        <span id="uiStatusDot"
+                                            class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                                        <span id="uiHeaderSubtitle"
+                                            class="text-[11px] font-medium text-emerald-700">Active • Running in Tray</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Master Switch -->
+                            <div
+                                class="flex items-center gap-2 bg-white/85 px-2.5 py-1.5 rounded-full border border-slate-300/90 shrink-0">
+                                <span id="uiMasterLabel"
+                                    class="text-[11px] font-semibold text-[#1A1A1A] min-w-[36px] text-right">Active</span>
+                                <button id="uiMasterToggle" onclick="uiToggleMaster()" role="switch" aria-checked="true"
+                                    class="win-toggle on" title="Toggle All Features">
+                                    <span class="win-toggle-thumb"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Scrollable Interactive Feature Cards -->
+                        <div
+                            class="live-ui-cards-area live-ui-scroll px-3.5 pb-3 space-y-2.5 overflow-y-auto max-h-[340px] transition-opacity duration-200">
+
+                            <!-- UI Card 1: Slide Virtual Desktops -->
+                            <div id="ui-card-slide"
+                                class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <kbd class="kbd-key !h-6 !min-w-[24px] !px-1.5" aria-label="Windows">
+                                            <svg class="w-3 h-3" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                            </svg>
+                                        </kbd>
+                                        <span class="text-[11px] text-slate-400 font-semibold">+</span>
+                                        <kbd class="kbd-key !h-6 !text-[11px] !px-2">Scroll</kbd>
+                                        <span class="text-[13px] font-semibold text-[#1A1A1A] ml-0.5"
+                                            data-i18n="uiCard1Title">Slide Virtual Desktops</span>
+                                    </div>
+                                    <button onclick="uiToggleCard('ui-card-slide', 'uiCard1Title')" role="switch"
+                                        aria-checked="true" class="win-toggle on">
+                                        <span class="win-toggle-thumb"></span>
+                                    </button>
+                                </div>
+                                <div class="card-body-controls mt-2.5 pt-2 border-t border-slate-200/80 space-y-1.5">
+                                    <div class="grid grid-cols-12 items-center gap-1.5">
+                                        <span class="col-span-4 text-[11px] font-medium text-slate-600"
+                                            data-i18n="uiDirLabel">Direction</span>
+                                        <div class="col-span-8 bg-[#E2E8F0] p-0.5 rounded-lg grid grid-cols-2 gap-0.5">
+                                            <button onclick="uiSelectSegment(this, 'uiDir1')"
+                                                class="ui-seg-btn bg-win-primary text-white text-[11px] font-medium py-1 px-1.5 rounded-md transition-all"
+                                                data-i18n="uiDir1">Down → Right</button>
+                                            <button onclick="uiSelectSegment(this, 'uiDir2')"
+                                                class="ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1.5 rounded-md transition-all"
+                                                data-i18n="uiDir2">Up → Right</button>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-12 items-center gap-1.5">
+                                        <span class="col-span-4 text-[11px] font-medium text-slate-600"
+                                            data-i18n="uiAnimLabel">Animation</span>
+                                        <div class="col-span-8 bg-[#E2E8F0] p-0.5 rounded-lg grid grid-cols-2 gap-0.5">
+                                            <button onclick="uiSelectSegment(this, 'uiAnim1')"
+                                                class="ui-seg-btn bg-win-primary text-white text-[11px] font-medium py-1 px-1.5 rounded-md transition-all"
+                                                data-i18n="uiAnim1">Default</button>
+                                            <button onclick="uiSelectSegment(this, 'uiAnim2')"
+                                                class="ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1.5 rounded-md transition-all"
+                                                data-i18n="uiAnim2">Instant</button>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-12 items-center gap-1.5">
+                                        <span class="col-span-4 text-[11px] font-medium text-slate-600"
+                                            data-i18n="uiSensLabel">Sensitivity</span>
+                                        <div class="col-span-8 bg-[#E2E8F0] p-0.5 rounded-lg grid grid-cols-3 gap-0.5">
+                                            <button onclick="uiSelectSegment(this, 'uiSens1')"
+                                                class="ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1.5 rounded-md transition-all"
+                                                data-i18n="uiSens1">Fast</button>
+                                            <button onclick="uiSelectSegment(this, 'uiSens2')"
+                                                class="ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1.5 rounded-md transition-all"
+                                                data-i18n="uiSens2">Normal</button>
+                                            <button onclick="uiSelectSegment(this, 'uiSens3')"
+                                                class="ui-seg-btn bg-win-primary text-white text-[11px] font-medium py-1 px-1.5 rounded-md transition-all"
+                                                data-i18n="uiSens3">Relaxed</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- UI Card 2: Jump to Desktop -->
+                            <div id="ui-card-jump"
+                                class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <kbd class="kbd-key !h-6 !min-w-[24px] !px-1.5" aria-label="Windows">
+                                            <svg class="w-3 h-3" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                            </svg>
+                                        </kbd>
+                                        <span class="text-[11px] text-slate-400 font-semibold">+</span>
+                                        <kbd id="uiJumpRangeBadge" class="kbd-key !h-6 !text-[11px] !px-2">1–9</kbd>
+                                        <span class="text-[13px] font-semibold text-[#1A1A1A] ml-0.5"
+                                            data-i18n="uiCard2Title">Jump to Desktop</span>
+                                    </div>
+                                    <button onclick="uiToggleCard('ui-card-jump', 'uiCard2Title')" role="switch"
+                                        aria-checked="true" class="win-toggle on">
+                                        <span class="win-toggle-thumb"></span>
+                                    </button>
+                                </div>
+                                <div class="card-body-controls mt-2.5 pt-2 border-t border-slate-200/80 space-y-2">
+                                    <div class="grid grid-cols-12 items-center gap-1.5">
+                                        <span class="col-span-4 text-[11px] font-medium text-slate-600"
+                                            data-i18n="uiRangeLabel">Range</span>
+                                        <div class="col-span-8 bg-[#E2E8F0] p-0.5 rounded-lg grid grid-cols-3 gap-0.5">
+                                            <button onclick="uiSelectSegmentRaw(this, '1–4'); uiUpdateJumpKey('1–4')"
+                                                class="ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1.5 rounded-md transition-all">1–4</button>
+                                            <button onclick="uiSelectSegmentRaw(this, '1–6'); uiUpdateJumpKey('1–6')"
+                                                class="ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1.5 rounded-md transition-all">1–6</button>
+                                            <button onclick="uiSelectSegmentRaw(this, '1–9'); uiUpdateJumpKey('1–9')"
+                                                class="ui-seg-btn bg-win-primary text-white text-[11px] font-medium py-1 px-1.5 rounded-md transition-all">1–9</button>
+                                        </div>
+                                    </div>
+                                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                                        <input type="checkbox" checked
+                                            onchange="uiAddTranslatedLog(this.checked ? 'uiLogAutoCreateOn' : 'uiLogAutoCreateOff')"
+                                            class="win-checkbox">
+                                        <span class="text-[11px] text-slate-700" data-i18n="uiAutoCreate">Auto-create desktop if missing</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- UI Card 3: Move Active Window -->
+                            <div id="ui-card-move"
+                                class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <kbd class="kbd-key !h-6 !min-w-[24px] !px-1.5" aria-label="Windows">
+                                            <svg class="w-3 h-3" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                            </svg>
+                                        </kbd>
+                                        <span class="text-[11px] text-slate-400 font-semibold">+</span>
+                                        <kbd id="uiMoveModBadge"
+                                            class="kbd-key !h-6 !text-[11px] !px-2 !text-win-primary !border-blue-300">Shift</kbd>
+                                        <span class="text-[11px] text-slate-400 font-semibold">+</span>
+                                        <kbd class="kbd-key !h-6 !text-[11px] !px-2">1–9</kbd>
+                                        <span class="text-[13px] font-semibold text-[#1A1A1A] ml-0.5"
+                                            data-i18n="uiCard3Title">Move Active Window</span>
+                                    </div>
+                                    <button onclick="uiToggleCard('ui-card-move', 'uiCard3Title')" role="switch"
+                                        aria-checked="true" class="win-toggle on">
+                                        <span class="win-toggle-thumb"></span>
+                                    </button>
+                                </div>
+                                <div class="card-body-controls mt-2.5 pt-2 border-t border-slate-200/80 space-y-1.5">
+                                    <div class="grid grid-cols-12 items-center gap-1.5">
+                                        <span class="col-span-4 text-[11px] font-medium text-slate-600"
+                                            data-i18n="uiModLabel">Shortcut</span>
+                                        <div class="col-span-8 bg-[#E2E8F0] p-0.5 rounded-lg grid grid-cols-3 gap-0.5">
+                                            <button
+                                                onclick="uiSelectSegmentRaw(this, 'Win + Alt'); uiUpdateMoveModifier('Alt')"
+                                                class="ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1 rounded-md transition-all">Alt</button>
+                                            <button
+                                                onclick="uiSelectSegmentRaw(this, 'Win + Shift'); uiUpdateMoveModifier('Shift')"
+                                                class="ui-seg-btn bg-win-primary text-white text-[11px] font-medium py-1 px-1 rounded-md transition-all">Shift</button>
+                                            <button
+                                                onclick="uiSelectSegment(this, 'uiBothOpt'); uiUpdateMoveModifier('Alt / Shift')"
+                                                class="ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1 rounded-md transition-all"
+                                                data-i18n="uiBothOpt">Both</button>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-12 items-center gap-1.5">
+                                        <span class="col-span-4 text-[11px] font-medium text-slate-600"
+                                            data-i18n="uiAfterLabel">After Moving</span>
+                                        <div class="col-span-8 bg-[#E2E8F0] p-0.5 rounded-lg grid grid-cols-2 gap-0.5">
+                                            <button onclick="uiSelectSegment(this, 'uiStayOpt')"
+                                                class="ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1.5 rounded-md transition-all"
+                                                data-i18n="uiStayOpt">Stay</button>
+                                            <button onclick="uiSelectSegment(this, 'uiFollowOpt')"
+                                                class="ui-seg-btn bg-win-primary text-white text-[11px] font-medium py-1 px-1.5 rounded-md transition-all"
+                                                data-i18n="uiFollowOpt">Follow</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- UI Card 4: Drag Any Window -->
+                            <div id="ui-card-drag"
+                                class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <kbd class="kbd-key !h-6 !min-w-[24px] !px-1.5" aria-label="Windows">
+                                            <svg class="w-3 h-3" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                            </svg>
+                                        </kbd>
+                                        <span class="text-[11px] text-slate-400 font-semibold">+</span>
+                                        <kbd class="kbd-key !h-6 !text-[11px] !px-2">Drag</kbd>
+                                        <span class="text-[13px] font-semibold text-[#1A1A1A] ml-0.5"
+                                            data-i18n="uiCard4Title">Drag Any Window</span>
+                                    </div>
+                                    <button onclick="uiToggleCard('ui-card-drag', 'uiCard4Title')" role="switch"
+                                        aria-checked="true" class="win-toggle on">
+                                        <span class="win-toggle-thumb"></span>
+                                    </button>
+                                </div>
+                                <div class="card-body-controls mt-2 pt-2 border-t border-slate-200/80">
+                                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                                        <input type="checkbox"
+                                            onchange="uiAddTranslatedLog(this.checked ? 'uiLogSnapOn' : 'uiLogSnapOff')"
+                                            class="win-checkbox">
+                                        <span class="text-[11px] text-slate-700" data-i18n="uiSnapCheck">Enable Windows Snap on screen edges</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- UI Card 5: Auto-Hide Taskbar -->
+                            <div id="ui-card-taskbar"
+                                class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <kbd class="kbd-key !h-6 !min-w-[24px] !px-1.5" aria-label="Windows">
+                                            <svg class="w-3 h-3" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                            </svg>
+                                        </kbd>
+                                        <span class="text-[11px] text-slate-400 font-semibold">+</span>
+                                        <kbd class="kbd-key !h-6 !text-[11px] !px-2">T</kbd>
+                                        <span class="text-[13px] font-semibold text-[#1A1A1A] ml-0.5"
+                                            data-i18n="uiCard5Title">Auto-Hide Taskbar</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button onclick="uiTriggerTaskbar()"
+                                            class="card-body-controls px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300/80 text-[11px] font-medium text-[#1A1A1A] transition-colors"
+                                            data-i18n="uiToggleNow">Toggle</button>
+                                        <button onclick="uiToggleCard('ui-card-taskbar', 'uiCard5Title')" role="switch"
+                                            aria-checked="true" class="win-toggle on">
+                                            <span class="win-toggle-thumb"></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- UI Card 6: Close Active Window -->
+                            <div id="ui-card-close"
+                                class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <kbd class="kbd-key !h-6 !min-w-[24px] !px-1.5" aria-label="Windows">
+                                            <svg class="w-3 h-3" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                            </svg>
+                                        </kbd>
+                                        <span class="text-[11px] text-slate-400 font-semibold">+</span>
+                                        <kbd class="kbd-key !h-6 !text-[11px] !px-2">Q</kbd>
+                                        <span class="text-[13px] font-semibold text-[#1A1A1A] ml-0.5"
+                                            data-i18n="uiCard6Title">Close Active Window</span>
+                                    </div>
+                                    <button onclick="uiToggleCard('ui-card-close', 'uiCard6Title')" role="switch"
+                                        aria-checked="true" class="win-toggle on">
+                                        <span class="win-toggle-thumb"></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- UI Card 7: Startup & Tray -->
+                            <div class="bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[12px] font-medium text-[#1A1A1A]" data-i18n="uiStartup">Launch automatically on Windows startup</span>
+                                    <button onclick="uiToggleSimple(this, 'uiStartup')" role="switch"
+                                        aria-checked="true" class="win-toggle on">
+                                        <span class="win-toggle-thumb"></span>
+                                    </button>
+                                </div>
+                                <div class="border-t border-slate-200/80 pt-2 flex items-center justify-between gap-2">
+                                    <span class="text-[12px] font-medium text-[#1A1A1A]" data-i18n="uiStartTray">Start hidden in System Tray</span>
+                                    <button onclick="uiToggleSimple(this, 'uiStartTray')" role="switch"
+                                        aria-checked="false" class="win-toggle off">
+                                        <span class="win-toggle-thumb"></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Live Activity Log Footer -->
+                        <div
+                            class="px-3.5 py-2 bg-win-winChrome border-t border-slate-300/90 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 text-[11px] text-slate-700 font-mono truncate">
+                                <span class="w-1.5 h-1.5 rounded-full bg-win-primary shrink-0"></span>
+                                <span id="uiLogText" class="truncate">09:23:17 • Switched left (Win+Scroll)</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="uiAddTranslatedLog('uiLogMinTray')"
+                                    class="px-2.5 py-1 rounded-md bg-white hover:bg-slate-50 border border-slate-300 text-[11px] font-medium text-[#1A1A1A] transition-colors"
+                                    data-i18n="uiMinBtn">Tray</button>
+                                <button onclick="uiAddTranslatedLog('uiLogQuit')"
+                                    class="px-2.5 py-1 rounded-md bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200 border border-slate-300 text-[11px] font-medium text-[#1A1A1A] transition-colors"
+                                    data-i18n="uiQuitBtn">Quit</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3. COMPACT SHORTCUTS REFERENCE (CHEAT-SHEET GRID)
+             ========================================================= -->
+        <section id="shortcuts" class="py-10 lg:py-12 border-b border-win-border/80">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+                <h2 class="text-lg sm:text-xl font-bold text-win-text tracking-tight" data-i18n="scTitle">Shortcut Reference</h2>
+                <p class="text-xs sm:text-[13px] text-win-subtext" data-i18n="scSubtitle">Every shortcut can be customized or paused from the app window.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <!-- 1. Win + Scroll -->
+                <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <kbd class="kbd-key" title="Windows" aria-label="Windows">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                            </svg>
+                        </kbd>
+                        <span class="text-xs text-slate-400 font-semibold">+</span>
+                        <kbd class="kbd-key">Scroll</kbd>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-win-text" data-i18n="sc1Title">Slide Virtual Desktops</h3>
+                        <p class="text-xs text-win-subtext mt-0.5 leading-relaxed" data-i18n="sc1Desc">Switch desktops using your mouse wheel. Supports custom direction, instant mode, and 3 sensitivity levels.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 2. Win + 1-9 -->
+                <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <kbd class="kbd-key" title="Windows" aria-label="Windows">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                            </svg>
+                        </kbd>
+                        <span class="text-xs text-slate-400 font-semibold">+</span>
+                        <kbd class="kbd-key">1–9</kbd>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-win-text" data-i18n="sc2Title">Jump to Desktop</h3>
+                        <p class="text-xs text-win-subtext mt-0.5 leading-relaxed" data-i18n="sc2Desc">Jump straight to a specific desktop number and auto-create it if it does not exist yet.</p>
+                    </div>
+                </div>
+
+                <!-- 3. Win + Shift/Alt + 1-9 -->
+                <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <kbd class="kbd-key" title="Windows" aria-label="Windows">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                            </svg>
+                        </kbd>
+                        <span class="text-xs text-slate-400 font-semibold">+</span>
+                        <kbd class="kbd-key">Shift / Alt</kbd>
+                        <span class="text-xs text-slate-400 font-semibold">+</span>
+                        <kbd class="kbd-key">1–9</kbd>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-win-text" data-i18n="sc3Title">Move Active Window
+                        </h3>
+                        <p class="text-xs text-win-subtext mt-0.5 leading-relaxed" data-i18n="sc3Desc">Send the currently focused window to another desktop with options to stay or follow.</p>
+                    </div>
+                </div>
+
+                <!-- 4. Win + Drag -->
+                <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <kbd class="kbd-key" title="Windows" aria-label="Windows">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                            </svg>
+                        </kbd>
+                        <span class="text-xs text-slate-400 font-semibold">+</span>
+                        <kbd class="kbd-key">Drag</kbd>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-win-text" data-i18n="sc4Title">Drag Any Window</h3>
+                        <p class="text-xs text-win-subtext mt-0.5 leading-relaxed" data-i18n="sc4Desc">Drag windows from anywhere inside the frame without grabbing the title bar, with optional Windows Snap.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 5. Win + T -->
+                <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <kbd class="kbd-key" title="Windows" aria-label="Windows">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                            </svg>
+                        </kbd>
+                        <span class="text-xs text-slate-400 font-semibold">+</span>
+                        <kbd class="kbd-key">T</kbd>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-win-text" data-i18n="sc5Title">Auto-Hide Taskbar</h3>
+                        <p class="text-xs text-win-subtext mt-0.5 leading-relaxed" data-i18n="sc5Desc">Hide or restore the Windows taskbar in a single shortcut for extra screen space.</p>
+                    </div>
+                </div>
+
+                <!-- 6. Win + Q -->
+                <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <kbd class="kbd-key" title="Windows" aria-label="Windows">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="#0067C0" aria-hidden="true">
+                                <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                            </svg>
+                        </kbd>
+                        <span class="text-xs text-slate-400 font-semibold">+</span>
+                        <kbd class="kbd-key">Q</kbd>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-win-text" data-i18n="sc6Title">Close Active Window</h3>
+                        <p class="text-xs text-win-subtext mt-0.5 leading-relaxed" data-i18n="sc6Desc">A one-handed alternative to Alt + F4 that is easier to reach with your left hand.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             4. DOWNLOAD & SUPPORT ROW (COMPACT 2-COLUMN)
+             ========================================================= -->
+        <section id="download" class="py-10 lg:py-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+                <!-- Left: Direct Download Card -->
+                <div
+                    class="lg:col-span-7 bg-win-surface rounded-xl border border-win-border p-5 sm:p-6 shadow-mica-card flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-lg font-bold text-win-text" data-i18n="dlTitle">Download WinScroll Desktop</h2>
+                        <span
+                            class="text-xs font-mono text-win-subtext bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">v2.2.30.0
+                            • x64</span>
+                    </div>
+
+                    <!-- Download Block 1: Microsoft Store -->
+                    <div
+                        class="rounded-lg bg-[#F7F9FC] border border-win-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <span data-asset="store" data-asset-alt="Microsoft Store"
+                                class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-lg bg-white border border-win-border text-win-primary">
+                                <svg class="w-5 h-5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                    <rect x="1" y="1" width="6.3" height="6.3" rx="0.6" />
+                                    <rect x="8.7" y="1" width="6.3" height="6.3" rx="0.6" />
+                                    <rect x="1" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                    <rect x="8.7" y="8.7" width="6.3" height="6.3" rx="0.6" />
+                                </svg>
+                            </span>
+                            <div class="space-y-1 min-w-0">
+                                <p class="text-sm font-semibold text-win-text" data-i18n="dlStoreTitle">Microsoft Store
+                                </p>
+                                <p class="text-xs text-win-subtext leading-relaxed" data-i18n="dlStoreMeta">Automatic installs &amp; updates • Windows 10 &amp; 11 (64-bit)</p>
+                            </div>
+                        </div>
+                        <a data-store-link id="storeDownloadLink" href="ms-windows-store://pdp/?productid=9pjhv7nhd48z"
+                            class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-win-primary hover:bg-win-primaryHover text-white text-xs font-semibold transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-4.5-6H18m0 0v4.5m0-4.5L9 12.75" />
+                            </svg>
+                            <span data-i18n="dlStoreBtn">Open Microsoft Store</span>
+                        </a>
+                    </div>
+
+                    <!-- Download Block 2: GitHub Releases -->
+                    <div
+                        class="rounded-lg bg-[#F7F9FC] border border-win-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <span data-asset="github" data-asset-alt="GitHub"
+                                class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-lg bg-white border border-win-border text-slate-700">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill-rule="evenodd" clip-rule="evenodd"
+                                        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                                </svg>
+                            </span>
+                            <div class="space-y-1 min-w-0">
+                                <p class="text-sm font-semibold text-win-text" data-i18n="dlGithubTitle">GitHub Releases
+                                </p>
+                                <p class="text-xs text-win-subtext leading-relaxed" data-i18n="dlGithubMeta">
+                                    WinScrollDesktop-v2.2.30.0.msix • Ad-free &amp; offline</p>
+                            </div>
+                        </div>
+                        <a href="https://github.com/aeriforion/winscroll-desktop/releases" target="_blank"
+                            rel="noopener noreferrer"
+                            class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 border border-win-border text-win-text text-xs font-semibold transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                            </svg>
+                            <span data-i18n="dlGithubBtn">Download on GitHub</span>
+                        </a>
+                    </div>
+
+                </div>
+
+                <!-- Right: Developer & Support Card -->
+                <div id="support"
+                    class="lg:col-span-5 bg-win-surface rounded-xl border border-win-border p-5 sm:p-6 shadow-mica-card flex flex-col justify-between gap-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3.5">
+                            <!-- Avatar (./Assets/avatar.jpg dengan fallback SVG) -->
+                            <div data-asset="devAvatar" data-asset-class="w-full h-full" data-asset-fit="cover"
+                                data-asset-alt="Developer Avatar"
+                                class="w-14 h-14 rounded-full bg-slate-100 border border-win-border flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6"
+                                    viewBox="0 0 24 24" aria-label="Developer Avatar">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                            </div>
+                            <h2 class="text-base font-bold text-win-text" data-i18n="supTitle">Developer & Support
+                            </h2>
+                        </div>
+
+                        <p class="text-[13px] text-win-subtext leading-relaxed" data-i18n="supDesc">
+                            WinScroll Desktop is a solo project made to speed up your Windows workflow. Feel free to report issues on GitHub, or support my true employer (my cat Tapel) by buying some kibble via the links below.
+                        </p>
+                    </div>
+
+                    <!-- Clean Monochrome/Subtle Links -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="https://github.com/aeriforion" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#F7F9FC] hover:bg-slate-100 border border-win-border text-xs font-semibold text-win-text transition-colors">
+                            <svg data-asset="github" data-asset-alt="GitHub" class="w-3.5 h-3.5 text-slate-700"
+                                fill="currentColor" viewBox="0 0 24 24">
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                            </svg>
+                            <span>GitHub</span>
+                        </a>
+                        <a href="https://www.instagram.com/aeriforion/" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#F7F9FC] hover:bg-slate-100 border border-win-border text-xs font-semibold text-win-text transition-colors">
+                            <svg data-asset="instagram" data-asset-alt="Instagram" class="w-3.5 h-3.5 text-slate-700"
+                                fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="2" y="2" width="20" height="20" rx="5" />
+                                <circle cx="12" cy="12" r="4" />
+                                <circle cx="17.5" cy="6.5" r="1" />
+                            </svg>
+                            <span>Instagram</span>
+                        </a>
+                        <a href="https://saweria.co/aeriforion" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#F7F9FC] hover:bg-blue-50 hover:border-blue-300 border border-win-border text-xs font-semibold text-win-text transition-colors">
+                            <svg data-asset="saweria" data-asset-alt="Saweria" class="w-3.5 h-3.5 text-win-primary"
+                                fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                            <span>Saweria</span>
+                        </a>
+                        <a href="https://ko-fi.com/aeriforion" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#F7F9FC] hover:bg-blue-50 hover:border-blue-300 border border-win-border text-xs font-semibold text-win-text transition-colors">
+                            <svg data-asset="kofi" data-asset-alt="Ko-fi" class="w-3.5 h-3.5 text-win-primary"
+                                fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zm4-4v2m4-2v2m4-2v2" />
+                            </svg>
+                            <span>Ko-fi</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         5. MINIMAL FOOTER
+         ========================================================= -->
+    <footer class="border-t border-win-border bg-[#E9EEF5]/70">
+        <div
+            class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-win-subtext">
+            <div class="flex items-center gap-2">
+                <span data-asset="appLogo" class="w-4 h-4 shrink-0 inline-flex items-center justify-center">
+                    <svg class="w-full h-full" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logo-grad-ft" x1="12" y1="8" x2="88" y2="92"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#1CB5E8" />
+                                <stop offset="48%" stop-color="#4A72C4" />
+                                <stop offset="100%" stop-color="#6B449E" />
+                            </linearGradient>
+                        </defs>
+                        <path
+                            d="M18 10C22 2 27 0 31 0C39 0 43 8.5 50 8.5C57 8.5 61 0 69 0C73 0 78 2 82 10L87 34C96 36 100 42 100 50C100 58 96 64 87 66L82 90C78 98 73 100 69 100C61 100 57 91.5 50 91.5C43 91.5 39 100 31 100C27 100 22 98 18 90L13 66C4 64 0 58 0 50C0 42 4 36 13 34Z"
+                            fill="#3B5BA5" />
+                        <rect x="12" y="8" width="34" height="37.5" rx="4.5" fill="url(#logo-grad-ft)" />
+                        <rect x="54" y="8" width="34" height="37.5" rx="4.5" fill="url(#logo-grad-ft)" />
+                        <rect x="12" y="54.5" width="34" height="37.5" rx="4.5" fill="url(#logo-grad-ft)" />
+                        <rect x="54" y="54.5" width="34" height="37.5" rx="4.5" fill="url(#logo-grad-ft)" />
+                        <path d="M35 33.5L20.5 50L35 66.5M65 33.5L79.5 50L65 66.5M22 50H78" stroke="#FFFFFF"
+                            stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span>© 2026 WinScroll-Desktop • MIT License</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <a href="https://github.com/aeriforion/winscroll-desktop" target="_blank" rel="noopener noreferrer"
+                    class="hover:text-win-text transition-colors">Repository</a>
+                <a href="https://github.com/aeriforion/winscroll-desktop/issues" target="_blank"
+                    rel="noopener noreferrer" class="hover:text-win-text transition-colors"
+                    data-i18n="ftIssues">Report Issue</a>
+                <a href="https://github.com/aeriforion/winscroll-desktop/blob/main/LICENSE" target="_blank"
+                    rel="noopener noreferrer" class="hover:text-win-text transition-colors">License</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         FALLBACK MODAL (Jika slot download belum diisi URL)
+         ========================================================= -->
+    <div id="downloadModal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white border border-win-border rounded-xl max-w-md w-full p-5 shadow-xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-win-text" data-i18n="dlModalTitle">File Unavailable</h3>
+                <button onclick="closeDownloadModal()"
+                    class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
+            </div>
+            <p class="text-xs text-win-subtext leading-relaxed">
+                <span data-i18n="dlModalDesc">No download URL is configured for:</span>
+                <code id="dlModalFile"
+                    class="block mt-1.5 px-2.5 py-1.5 rounded bg-slate-100 border border-slate-200 text-win-text font-mono text-[11px]"></code>
+            </p>
+            <div class="flex justify-end pt-1">
+                <button onclick="closeDownloadModal()"
+                    class="px-3.5 py-1.5 rounded-lg bg-win-primary hover:bg-win-primaryHover text-white text-xs font-semibold transition-colors"
+                    data-i18n="dlModalClose">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT: ASSETS, DOWNLOADS, I18N & LIVE UI SIMULATOR
+         ========================================================= -->
+    <script>
+        // 1. Konfigurasi Aset Kustom (folder ./Assets)
+        // Kosongkan nilai ('') untuk memakai fallback SVG bawaan di HTML.
+        const SITE_ASSETS = {
+            appLogo: './Assets/icon-256.png',        // kotak 1:1 transparan (dipakai 16-40px)
+            favicon: './Assets/favicon-32.png',      // turunan icon.png
+            devAvatar: './Assets/avatar.jpg',        // 160x160, sudah di-flatten
+            github: './Assets/github.png',           // GitHub mark 512x512 transparan
+            instagram: './Assets/instagram.png',     // 64x64 (cukup untuk 14px @2x)
+            saweria: './Assets/saweria.png',         // maskot resmi Saweria, 512x512 transparan
+            kofi: './Assets/ko-fi.png',              // 512x512 square, full-bleed
+            store: './Assets/ms-store.webp',         // ikon Microsoft Store
+            ogImage: './Assets/og-image.png',        // 1200x630 untuk social preview
+            winKeyIcon: '' // opsional: isi path ikon tombol Win
+        };
+
+        // 2. Konfigurasi Link Download
+        const DOWNLOAD_LINKS = {
+            installer: 'https://github.com/aeriforion/winscroll-desktop/releases',
+            store: 'ms-windows-store://pdp/?productid=9pjhv7nhd48z'
+        };
+
+        // Terapkan aset kustom ke setiap slot [data-asset] dengan fallback otomatis ke SVG bawaan.
+        // Slot bisa berupa elemen <svg> (diganti langsung) atau container (gambar dimasukkan ke dalamnya).
+        function applyCustomAssets() {
+            const favSrc = (SITE_ASSETS.favicon || SITE_ASSETS.appLogo || '').trim();
+            const favEl = document.getElementById('siteFavicon');
+            if (favEl && favSrc) {
+                favEl.href = favSrc;
+            }
+
+            // Sinkronkan gambar social preview ke URL absolut agar bisa dibaca crawler.
+            const ogSrc = (SITE_ASSETS.ogImage || '').trim();
+            if (ogSrc) {
+                let ogAbs = ogSrc;
+                try { ogAbs = new URL(ogSrc, location.href).href; } catch (e) { }
+                document.querySelectorAll('meta[property="og:image"], meta[name="twitter:image"]')
+                    .forEach((meta) => meta.setAttribute('content', ogAbs));
+            }
+
+            document.querySelectorAll('[data-asset]').forEach((slot) => {
+                const key = slot.getAttribute('data-asset');
+                const src = (SITE_ASSETS[key] || '').trim();
+                if (!src) return;
+
+                const isSvgSlot = slot.tagName.toLowerCase() === 'svg';
+                const originalSlot = slot.cloneNode(true);
+                const fallbackNodes = isSvgSlot
+                    ? []
+                    : Array.from(slot.childNodes).map((node) => node.cloneNode(true));
+
+                const innerSvg = isSvgSlot ? slot : slot.querySelector('svg');
+                const defaultSize = innerSvg ? innerSvg.getAttribute('class') : 'w-full h-full';
+                const sizeClass = slot.dataset.assetClass || defaultSize || 'w-full h-full';
+                const fit = slot.dataset.assetFit || 'contain';
+
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = slot.dataset.assetAlt || key;
+                img.className = `${sizeClass} object-${fit}`;
+                img.decoding = 'async';
+                if (key === 'devAvatar') { img.loading = 'lazy'; }
+                img.onerror = () => {
+                    if (isSvgSlot) {
+                        img.replaceWith(originalSlot);
+                    } else {
+                        slot.replaceChildren(...fallbackNodes);
+                    }
+                };
+
+                if (isSvgSlot) {
+                    slot.replaceWith(img);
+                } else {
+                    slot.replaceChildren(img);
+                }
+            });
+
+            const winIconSrc = (SITE_ASSETS.winKeyIcon || '').trim();
+            if (winIconSrc) {
+                document.querySelectorAll('[aria-label="Windows"]').forEach((kbd) => {
+                    const existingSvg = kbd.querySelector('svg');
+                    const sizeClass = existingSvg ? existingSvg.getAttribute('class') : 'w-3.5 h-3.5';
+                    const fallbackHtml = kbd.innerHTML;
+                    const img = document.createElement('img');
+                    img.src = winIconSrc;
+                    img.alt = 'Windows';
+                    img.className = `${sizeClass} object-contain`;
+                    img.onerror = () => { kbd.innerHTML = fallbackHtml; };
+                    kbd.innerHTML = '';
+                    kbd.appendChild(img);
+                });
+            }
+        }
+
+        // State Global
+        let currentLang = 'en';
+        let uiMasterActive = true;
+        let uiTaskbarHidden = false;
+
+        // Kamus Dwibahasa (ID & EN)
+        const translations = {
+            id: {
+                navShortcuts: 'Pintasan',
+                navDownload: 'Unduh',
+                navSupport: 'Dukungan',
+                navCta: 'Microsoft Store',
+                heroDesc: 'Utilitas ringan Windows 10 & 11 untuk berpindah Virtual Desktop dengan <strong class="text-win-text font-semibold">Win + Scroll</strong>, menggeser jendela dari area mana saja, dan menyembunyikan taskbar tanpa ribet.',
+                heroCtaPrimary: 'Download Direct Ke Microsoft Store',
+                heroSystemLine: 'Windows 10 & 11 (x64) • MSIX v2.2.30.0 • Berjalan di System Tray',
+                uiLiveBadge: 'Simulasi UI',
+                uiSubActive: 'Aktif • Berjalan di Tray',
+                uiSubInactive: 'Nonaktif • Dijeda',
+                uiMasterOn: 'Aktif',
+                uiMasterOff: 'Mati',
+                uiCard1Title: 'Geser Virtual Desktop',
+                uiDirLabel: 'Arah Geser',
+                uiDir1: 'Bawah → Kanan',
+                uiDir2: 'Atas → Kanan',
+                uiAnimLabel: 'Animasi',
+                uiAnim1: 'Bawaan',
+                uiAnim2: 'Instan',
+                uiSensLabel: 'Sensitivitas',
+                uiSens1: 'Cepat',
+                uiSens2: 'Normal',
+                uiSens3: 'Santai',
+                uiCard2Title: 'Lompat ke Desktop',
+                uiRangeLabel: 'Batas Angka',
+                uiAutoCreate: 'Buat desktop baru otomatis jika belum ada',
+                uiCard3Title: 'Pindah Jendela',
+                uiModLabel: 'Tombol',
+                uiBothOpt: 'Keduanya',
+                uiAfterLabel: 'Setelahnya',
+                uiStayOpt: 'Tetap',
+                uiFollowOpt: 'Ikut Pindah',
+                uiCard4Title: 'Geser Jendela Bebas',
+                uiSnapCheck: 'Aktifkan Windows Snap saat ditarik ke pinggir',
+                uiCard5Title: 'Auto-Hide Taskbar',
+                uiToggleNow: 'Coba',
+                uiCard6Title: 'Tutup Jendela Aktif',
+                uiStartup: 'Jalankan otomatis saat Windows menyala',
+                uiStartTray: 'Mulai tersembunyi di System Tray',
+                uiMinBtn: 'Tray',
+                uiQuitBtn: 'Keluar',
+                uiLogOn: 'Aktif',
+                uiLogOff: 'Nonaktif',
+                uiLogMasterOn: 'Aplikasi diaktifkan',
+                uiLogMasterOff: 'Aplikasi dijeda (Nonaktif)',
+                uiLogAutoCreateOn: 'Auto-create desktop: Aktif',
+                uiLogAutoCreateOff: 'Auto-create desktop: Nonaktif',
+                uiLogSnapOn: 'Windows Snap: Aktif',
+                uiLogSnapOff: 'Windows Snap: Nonaktif',
+                uiLogTaskbarHide: 'Taskbar disembunyikan',
+                uiLogTaskbarShow: 'Taskbar ditampilkan',
+                uiLogMinTray: 'Disembunyikan ke System Tray',
+                uiLogOptimal: 'Ukuran jendela sudah optimal',
+                uiLogRunTray: 'Berjalan di System Tray',
+                uiLogQuit: 'WinScroll Desktop ditutup',
+                uiLogInitial: '09:23:17 • Geser kiri (Win+Scroll)',
+                scTitle: 'Daftar Pintasan',
+                scSubtitle: 'Semua pintasan bisa diatur atau dijeda lewat jendela aplikasi.',
+                sc1Title: 'Geser Virtual Desktop',
+                sc1Desc: 'Pindah ruang kerja dengan roda scroll. Mendukung arah kustom, mode instan, dan 3 tingkat sensitivitas.',
+                sc2Title: 'Lompat ke Desktop',
+                sc2Desc: 'Langsung pindah ke desktop nomor tertentu dan buat desktop baru otomatis bila belum tersedia.',
+                sc3Title: 'Pindahkan Jendela Aktif',
+                sc3Desc: 'Kirim jendela yang sedang fokus ke desktop lain dengan opsi tetap di tempat atau ikut berpindah.',
+                sc4Title: 'Geser Jendela Bebas',
+                sc4Desc: 'Seret jendela dari bagian mana saja tanpa perlu mengarah ke title bar, lengkap dengan opsi Windows Snap.',
+                sc5Title: 'Auto-Hide Taskbar',
+                sc5Desc: 'Sembunyikan atau tampilkan kembali taskbar Windows dalam satu pintasan untuk ruang layar ekstra.',
+                sc6Title: 'Tutup Jendela Aktif',
+                sc6Desc: 'Alternatif Alt + F4 yang lebih mudah dijangkau dengan satu tangan kiri.',
+                dlTitle: 'Unduh WinScroll Desktop',
+                dlStoreTitle: 'Microsoft Store',
+                dlStoreMeta: 'Instal & pembaruan otomatis • Windows 10 & 11 (64-bit)',
+                dlStoreBtn: 'Buka Microsoft Store',
+                dlGithubTitle: 'GitHub Releases',
+                dlGithubMeta: 'WinScrollDesktop-v2.2.30.0.msix • Bebas iklan & offline',
+                dlGithubBtn: 'Unduh di GitHub',
+                supTitle: 'Pengembangan & Dukungan',
+                supDesc: 'WinScroll Desktop adalah proyek solo yang dibuat untuk mempercepat alur kerja Anda di Windows. Berikan support untuk Majikan saya (myCat, Tapel) dengan membelikan Kibble lewat link di bawah.',
+                ftIssues: 'Laporkan Bug',
+                dlModalTitle: 'Berkas Belum Tersedia',
+                dlModalDesc: 'Tautan belum diatur untuk berkas:',
+                dlModalClose: 'Tutup'
+            },
+            en: {
+                navShortcuts: 'Shortcuts',
+                navDownload: 'Download',
+                navSupport: 'Support',
+                navCta: 'Microsoft Store',
+                heroDesc: 'A lightweight Windows 10 & 11 utility to switch Virtual Desktops with <strong class="text-win-text font-semibold">Win + Scroll</strong>, drag any window from anywhere, and toggle the taskbar effortlessly.',
+                heroCtaPrimary: 'Download Direct from Microsoft Store',
+                heroSystemLine: 'Windows 10 & 11 (x64) • MSIX v2.2.30.0 • Runs in System Tray',
+                uiLiveBadge: 'Live UI',
+                uiSubActive: 'Active • Running in Tray',
+                uiSubInactive: 'Inactive • Paused',
+                uiMasterOn: 'Active',
+                uiMasterOff: 'Off',
+                uiCard1Title: 'Slide Virtual Desktops',
+                uiDirLabel: 'Direction',
+                uiDir1: 'Down → Right',
+                uiDir2: 'Up → Right',
+                uiAnimLabel: 'Animation',
+                uiAnim1: 'Default',
+                uiAnim2: 'Instant',
+                uiSensLabel: 'Sensitivity',
+                uiSens1: 'Fast',
+                uiSens2: 'Normal',
+                uiSens3: 'Relaxed',
+                uiCard2Title: 'Jump to Desktop',
+                uiRangeLabel: 'Range',
+                uiAutoCreate: 'Auto-create desktop if missing',
+                uiCard3Title: 'Move Active Window',
+                uiModLabel: 'Shortcut',
+                uiBothOpt: 'Both',
+                uiAfterLabel: 'After Moving',
+                uiStayOpt: 'Stay',
+                uiFollowOpt: 'Follow',
+                uiCard4Title: 'Drag Any Window',
+                uiSnapCheck: 'Enable Windows Snap on screen edges',
+                uiCard5Title: 'Auto-Hide Taskbar',
+                uiToggleNow: 'Toggle',
+                uiCard6Title: 'Close Active Window',
+                uiStartup: 'Launch automatically on Windows startup',
+                uiStartTray: 'Start hidden in System Tray',
+                uiMinBtn: 'Tray',
+                uiQuitBtn: 'Quit',
+                uiLogOn: 'Enabled',
+                uiLogOff: 'Disabled',
+                uiLogMasterOn: 'Application enabled',
+                uiLogMasterOff: 'Application paused (Off)',
+                uiLogAutoCreateOn: 'Auto-create desktop: On',
+                uiLogAutoCreateOff: 'Auto-create desktop: Off',
+                uiLogSnapOn: 'Windows Snap: On',
+                uiLogSnapOff: 'Windows Snap: Off',
+                uiLogTaskbarHide: 'Taskbar hidden',
+                uiLogTaskbarShow: 'Taskbar restored',
+                uiLogMinTray: 'Minimized to System Tray',
+                uiLogOptimal: 'Window size is already optimal',
+                uiLogRunTray: 'Running in System Tray',
+                uiLogQuit: 'WinScroll Desktop exited',
+                uiLogInitial: '09:23:17 • Switched left (Win+Scroll)',
+                scTitle: 'Shortcut Reference',
+                scSubtitle: 'Every shortcut can be customized or paused from the app window.',
+                sc1Title: 'Slide Virtual Desktops',
+                sc1Desc: 'Switch desktops using your mouse wheel. Supports custom direction, instant mode, and 3 sensitivity levels.',
+                sc2Title: 'Jump to Desktop',
+                sc2Desc: 'Jump straight to a specific desktop number and auto-create it if it does not exist yet.',
+                sc3Title: 'Move Active Window',
+                sc3Desc: 'Send the currently focused window to another desktop with options to stay or follow.',
+                sc4Title: 'Drag Any Window',
+                sc4Desc: 'Drag windows from anywhere inside the frame without grabbing the title bar, with optional Windows Snap.',
+                sc5Title: 'Auto-Hide Taskbar',
+                sc5Desc: 'Hide or restore the Windows taskbar in a single shortcut for extra screen space.',
+                sc6Title: 'Close Active Window',
+                sc6Desc: 'A one-handed alternative to Alt + F4 that is easier to reach with your left hand.',
+                dlTitle: 'Download WinScroll Desktop',
+                dlStoreTitle: 'Microsoft Store',
+                dlStoreMeta: 'Automatic installs & updates • Windows 10 & 11 (64-bit)',
+                dlStoreBtn: 'Open Microsoft Store',
+                dlGithubTitle: 'GitHub Releases',
+                dlGithubMeta: 'WinScrollDesktop-v2.2.30.0.msix • Ad-free & offline',
+                dlGithubBtn: 'Download on GitHub',
+                supTitle: 'Developer & Support',
+                supDesc: 'WinScroll Desktop is a solo project made to speed up your Windows workflow. Feel free to report issues on GitHub, or support my true employer (my cat Tapel) by buying some kibble via the links below.',
+                ftIssues: 'Report Issue',
+                dlModalTitle: 'File Unavailable',
+                dlModalDesc: 'No download URL is configured for:',
+                dlModalClose: 'Close'
+            }
+        };
+
+        // Pengalih Bahasa
+        function toggleLanguage() {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const dict = translations[currentLang];
+            document.documentElement.lang = currentLang;
+
+            const langBadge = document.getElementById('langBadge');
+            if (langBadge) langBadge.textContent = currentLang.toUpperCase();
+
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.innerHTML = dict[key];
+                }
+            });
+
+            // Sinkronkan status Master Switch Live UI
+            const uiSub = document.getElementById('uiHeaderSubtitle');
+            const uiLabel = document.getElementById('uiMasterLabel');
+            if (uiSub) uiSub.textContent = uiMasterActive ? dict.uiSubActive : dict.uiSubInactive;
+            if (uiLabel) uiLabel.textContent = uiMasterActive ? dict.uiMasterOn : dict.uiMasterOff;
+
+            const logEl = document.getElementById('uiLogText');
+            if (logEl && !logEl.dataset.touched) {
+                logEl.textContent = dict.uiLogInitial;
+            }
+        }
+
+        // Sinkronkan semua tautan Microsoft Store dari DOWNLOAD_LINKS
+        function applyStoreLink() {
+            const storeUrl = (DOWNLOAD_LINKS.store || '').trim();
+            if (!storeUrl) return;
+            document.querySelectorAll('[data-store-link]').forEach((linkEl) => {
+                linkEl.href = storeUrl;
+            });
+        }
+
+        // Toggle Menu Mobile
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        // =========================================================
+        // LIVE UI SIMULATOR CONTROLS
+        // =========================================================
+        function uiAddLog(message) {
+            const logEl = document.getElementById('uiLogText');
+            if (!logEl) return;
+            const timeStr = new Date().toTimeString().split(' ')[0];
+            logEl.dataset.touched = 'true';
+            logEl.textContent = `${timeStr} • ${message}`;
+        }
+
+        function uiAddTranslatedLog(key) {
+            uiAddLog(translations[currentLang][key] || key);
+        }
+
+        function uiToggleMaster() {
+            uiMasterActive = !uiMasterActive;
+            const btn = document.getElementById('uiMasterToggle');
+            const win = document.getElementById('liveAppWindow');
+            const dot = document.getElementById('uiStatusDot');
+            const sub = document.getElementById('uiHeaderSubtitle');
+            const label = document.getElementById('uiMasterLabel');
+            const dict = translations[currentLang];
+
+            if (btn) {
+                btn.classList.toggle('on', uiMasterActive);
+                btn.classList.toggle('off', !uiMasterActive);
+                btn.setAttribute('aria-checked', String(uiMasterActive));
+            }
+            if (win) win.classList.toggle('app-disabled', !uiMasterActive);
+
+            if (uiMasterActive) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-600 animate-pulse';
+                if (sub) {
+                    sub.className = 'text-[11px] font-medium text-emerald-700';
+                    sub.textContent = dict.uiSubActive;
+                }
+                if (label) label.textContent = dict.uiMasterOn;
+                uiAddLog(dict.uiLogMasterOn);
+            } else {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                if (sub) {
+                    sub.className = 'text-[11px] font-medium text-slate-500';
+                    sub.textContent = dict.uiSubInactive;
+                }
+                if (label) label.textContent = dict.uiMasterOff;
+                uiAddLog(dict.uiLogMasterOff);
+            }
+        }
+
+        function uiToggleCard(cardId, titleKey) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            const btn = card.querySelector('button[role="switch"]');
+            if (!btn) return;
+
+            const isNowOn = btn.classList.contains('off');
+            const dict = translations[currentLang];
+
+            btn.classList.toggle('on', isNowOn);
+            btn.classList.toggle('off', !isNowOn);
+            btn.setAttribute('aria-checked', String(isNowOn));
+            card.classList.toggle('disabled-card', !isNowOn);
+
+            uiAddLog(`${dict[titleKey] || cardId}: ${isNowOn ? dict.uiLogOn : dict.uiLogOff}`);
+        }
+
+        function uiToggleSimple(btn, titleKey) {
+            const isNowOn = btn.classList.contains('off');
+            const dict = translations[currentLang];
+
+            btn.classList.toggle('on', isNowOn);
+            btn.classList.toggle('off', !isNowOn);
+            btn.setAttribute('aria-checked', String(isNowOn));
+
+            uiAddLog(`${dict[titleKey] || 'Setting'}: ${isNowOn ? dict.uiLogOn : dict.uiLogOff}`);
+        }
+
+        function uiSelectSegment(btn, labelKey) {
+            const group = btn.parentElement;
+            group.querySelectorAll('.ui-seg-btn').forEach((b) => {
+                b.className = 'ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1.5 rounded-md transition-all';
+            });
+            btn.className = 'ui-seg-btn bg-win-primary text-white text-[11px] font-medium py-1 px-1.5 rounded-md transition-all';
+
+            uiAddLog(translations[currentLang][labelKey] || btn.textContent.trim());
+        }
+
+        function uiSelectSegmentRaw(btn, rawLabel) {
+            const group = btn.parentElement;
+            group.querySelectorAll('.ui-seg-btn').forEach((b) => {
+                b.className = 'ui-seg-btn text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-1.5 rounded-md transition-all';
+            });
+            btn.className = 'ui-seg-btn bg-win-primary text-white text-[11px] font-medium py-1 px-1.5 rounded-md transition-all';
+
+            uiAddLog(rawLabel);
+        }
+
+        function uiUpdateJumpKey(range) {
+            const el = document.getElementById('uiJumpRangeBadge');
+            if (el) el.textContent = range;
+        }
+
+        function uiUpdateMoveModifier(mod) {
+            const el = document.getElementById('uiMoveModBadge');
+            if (el) el.textContent = mod;
+        }
+
+        function uiTriggerTaskbar() {
+            uiTaskbarHidden = !uiTaskbarHidden;
+            uiAddTranslatedLog(uiTaskbarHidden ? 'uiLogTaskbarHide' : 'uiLogTaskbarShow');
+        }
+
+        // Handler Download Langsung
+        function handleDownload(type, fallbackFilename) {
+            const url = (DOWNLOAD_LINKS[type] || '').trim();
+            if (url) {
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fallbackFilename;
+                link.rel = 'noopener noreferrer';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            } else {
+                const modal = document.getElementById('downloadModal');
+                const fileEl = document.getElementById('dlModalFile');
+                if (fileEl) fileEl.textContent = fallbackFilename;
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            }
+        }
+
+        function closeDownloadModal() {
+            const modal = document.getElementById('downloadModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const modal = document.getElementById('downloadModal');
+            if (modal && e.target === modal) closeDownloadModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDownloadModal();
+        });
+
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', () => {
+            applyCustomAssets();
+            applyStoreLink();
+            applyLanguage();
+        });
+    </script>
+</body>
+
+</html>
