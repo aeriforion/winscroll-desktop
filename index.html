@@ -7,16 +7,14 @@
     <title>WinScroll-Desktop — Virtual Desktop & Window Shortcuts for Windows</title>
     <meta name="description"
         content="A lightweight Windows 10 & 11 utility for Virtual Desktop navigation with Win+Scroll, instant window management, and a Windows 11 Fluent UI.">
-    <!-- Favicon & Apple Touch Icon (turunan dari Assets/icon.png) -->
     <link rel="icon" href="./Assets/favicon.ico" sizes="16x16 32x32 48x48">
-    <!-- Favicon Tab Browser (diisi otomatis dari SITE_ASSETS.favicon) -->
+
     <link id="siteFavicon" rel="icon" type="image/png" sizes="32x32" href="./Assets/favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./Assets/favicon-16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./Assets/apple-touch-icon.png">
     <meta name="theme-color" content="#EEF2F7">
 
-    <!-- Social Preview (OG / Twitter Card) -->
-    <!-- Catatan: ganti URL relatif di bawah dengan URL absolut (https://domain-anda/...) saat sudah online -->
+
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="WinScroll Desktop">
     <meta property="og:locale" content="en_US">
@@ -34,9 +32,9 @@
     <meta name="twitter:description"
         content="Win + Scroll to switch Virtual Desktops, Win + 1–9 to jump instantly, and effortless window management.">
     <meta name="twitter:image" content="./Assets/og-image.png">
-    <!-- Tailwind CSS CDN -->
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Google Sans Flex (Variable Font) -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,100..900&display=swap"
@@ -79,7 +77,7 @@
             overflow-x: hidden;
         }
 
-        /* Tuts Keyboard Fisik Bergaya Windows 11 */
+
         .kbd-key {
             display: inline-flex;
             align-items: center;
@@ -98,7 +96,7 @@
             user-select: none;
         }
 
-        /* Live UI Simulator: Windows 11 Toggle Switch */
+
         .win-toggle {
             position: relative;
             display: inline-flex;
@@ -146,7 +144,7 @@
             transform: translateX(21px);
         }
 
-        /* Live UI Simulator: Windows 11 Checkbox */
+
         .win-checkbox {
             appearance: none;
             width: 16px;
@@ -177,7 +175,7 @@
             margin-bottom: 2px;
         }
 
-        /* Live UI Simulator: Disabled States & Scrollbar */
+
         .ui-feature-card {
             transition: opacity 0.2s ease;
         }
@@ -213,9 +211,7 @@
 
 <body class="antialiased selection:bg-win-primary selection:text-white">
 
-    <!-- =========================================================
-         1. TOP BAR (WINDOWS 11 MICA LIGHT)
-         ========================================================= -->
+
     <header class="sticky top-0 z-40 w-full bg-[#EEF2F7]/85 backdrop-blur-md border-b border-win-border">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
             <!-- Brand -->
@@ -246,14 +242,14 @@
                         class="text-win-primary">Desktop</span></span>
             </a>
 
-            <!-- Concise Navigation -->
+
             <nav class="hidden md:flex items-center gap-6 text-[13px] font-medium text-win-subtext">
                 <a href="#shortcuts" class="hover:text-win-text transition-colors" data-i18n="navShortcuts">Shortcuts</a>
                 <a href="#download" class="hover:text-win-text transition-colors" data-i18n="navDownload">Download</a>
                 <a href="#support" class="hover:text-win-text transition-colors" data-i18n="navSupport">Support</a>
             </nav>
 
-            <!-- Right Controls -->
+
             <div class="flex items-center gap-2">
                 <button id="langToggleBtn" onclick="toggleLanguage()"
                     class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-win-border text-xs font-semibold text-win-text flex items-center gap-1.5 transition-colors"
@@ -281,7 +277,6 @@
                     <span data-i18n="navCta">Microsoft Store</span>
                 </a>
 
-                <!-- Mobile Menu Toggle -->
                 <button onclick="toggleMobileMenu()"
                     class="md:hidden p-1.5 rounded-lg bg-white border border-win-border text-win-subtext"
                     aria-label="Menu">
@@ -292,7 +287,7 @@
             </div>
         </div>
 
-        <!-- Mobile Dropdown -->
+
         <div id="mobileMenu" class="hidden md:hidden border-t border-win-border bg-white px-4 py-2.5 space-y-1">
             <a href="#shortcuts" onclick="toggleMobileMenu()"
                 class="block px-3 py-2 rounded-lg text-sm font-medium text-win-text hover:bg-slate-100"
@@ -308,13 +303,11 @@
 
     <main id="top" class="max-w-5xl mx-auto px-4 sm:px-6">
 
-        <!-- =========================================================
-             2. HERO SPLIT: VALUE PROP + LIVE UI SIMULATOR
-             ========================================================= -->
+
         <section class="py-10 lg:py-14 border-b border-win-border/80">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
 
-                <!-- Left Column: Direct Copy & Actions -->
+
                 <div class="lg:col-span-5 space-y-5">
                     <h1
                         class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-win-text leading-[1.12]">
@@ -327,7 +320,6 @@
                         and toggle the taskbar effortlessly.
                     </p>
 
-                    <!-- Primary & Secondary Buttons -->
                     <div class="flex flex-wrap items-center gap-2.5 pt-1">
                         <a data-store-link href="ms-windows-store://pdp/?productid=9pjhv7nhd48z"
                             class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-win-primary hover:bg-win-primaryHover text-white font-semibold text-sm transition-colors shadow-xs">
@@ -354,18 +346,18 @@
                         </a>
                     </div>
 
-                    <!-- Compact System Line -->
+
                     <p class="text-xs text-win-subtext font-medium pt-1" data-i18n="heroSystemLine">
                         Windows 10 & 11 (x64) • MSIX v2.2.30.0 • Runs in System Tray
                     </p>
                 </div>
 
-                <!-- Right Column: Authentic Live UI Simulator -->
+
                 <div class="lg:col-span-7">
                     <div id="liveAppWindow"
                         class="w-full max-w-[520px] lg:ml-auto bg-win-winBg text-[#1A1A1A] rounded-xl shadow-win-window border border-slate-400/50 overflow-hidden flex flex-col">
 
-                        <!-- Windows 11 Title Bar -->
+    
                         <div
                             class="h-9 bg-win-winChrome px-3.5 flex items-center justify-between select-none border-b border-slate-300/90">
                             <div class="flex items-center gap-2">
@@ -427,7 +419,7 @@
                             </div>
                         </div>
 
-                        <!-- App Header + Master Switch -->
+
                         <div class="px-3.5 pt-3 pb-2.5 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
                                 <span data-asset="appLogo"
@@ -470,7 +462,7 @@
                                 </div>
                             </div>
 
-                            <!-- Master Switch -->
+
                             <div
                                 class="flex items-center gap-2 bg-white/85 px-2.5 py-1.5 rounded-full border border-slate-300/90 shrink-0">
                                 <span id="uiMasterLabel"
@@ -486,7 +478,6 @@
                         <div
                             class="live-ui-cards-area live-ui-scroll px-3.5 pb-3 space-y-2.5 overflow-y-auto max-h-[340px] transition-opacity duration-200">
 
-                            <!-- UI Card 1: Slide Virtual Desktops -->
                             <div id="ui-card-slide"
                                 class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
                                 <div class="flex items-start justify-between gap-2">
@@ -552,7 +543,7 @@
                                 </div>
                             </div>
 
-                            <!-- UI Card 2: Jump to Desktop -->
+
                             <div id="ui-card-jump"
                                 class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
                                 <div class="flex items-start justify-between gap-2">
@@ -597,7 +588,7 @@
                                 </div>
                             </div>
 
-                            <!-- UI Card 3: Move Active Window -->
+
                             <div id="ui-card-move"
                                 class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
                                 <div class="flex items-start justify-between gap-2">
@@ -655,7 +646,7 @@
                                 </div>
                             </div>
 
-                            <!-- UI Card 4: Drag Any Window -->
+
                             <div id="ui-card-drag"
                                 class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
                                 <div class="flex items-start justify-between gap-2">
@@ -688,7 +679,7 @@
                                 </div>
                             </div>
 
-                            <!-- UI Card 5: Auto-Hide Taskbar -->
+
                             <div id="ui-card-taskbar"
                                 class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
                                 <div class="flex items-center justify-between gap-2">
@@ -718,7 +709,7 @@
                                 </div>
                             </div>
 
-                            <!-- UI Card 6: Close Active Window -->
+ 
                             <div id="ui-card-close"
                                 class="ui-feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs">
                                 <div class="flex items-center justify-between gap-2">
@@ -743,7 +734,7 @@
                                 </div>
                             </div>
 
-                            <!-- UI Card 7: Startup & Tray -->
+
                             <div class="bg-white rounded-xl border border-slate-300/90 p-3 shadow-xs space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[12px] font-medium text-[#1A1A1A]" data-i18n="uiStartup">Launch automatically on Windows startup</span>
@@ -763,7 +754,7 @@
 
                         </div>
 
-                        <!-- Live Activity Log Footer -->
+
                         <div
                             class="px-3.5 py-2 bg-win-winChrome border-t border-slate-300/90 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-1.5 text-[11px] text-slate-700 font-mono truncate">
@@ -786,9 +777,7 @@
             </div>
         </section>
 
-        <!-- =========================================================
-             3. COMPACT SHORTCUTS REFERENCE (CHEAT-SHEET GRID)
-             ========================================================= -->
+
         <section id="shortcuts" class="py-10 lg:py-12 border-b border-win-border/80">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
                 <h2 class="text-lg sm:text-xl font-bold text-win-text tracking-tight" data-i18n="scTitle">Shortcut Reference</h2>
@@ -817,7 +806,7 @@
                     </div>
                 </div>
 
-                <!-- 2. Win + 1-9 -->
+
                 <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
                     <div class="flex items-center gap-1.5">
                         <kbd class="kbd-key" title="Windows" aria-label="Windows">
@@ -837,7 +826,6 @@
                     </div>
                 </div>
 
-                <!-- 3. Win + Shift/Alt + 1-9 -->
                 <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <kbd class="kbd-key" title="Windows" aria-label="Windows">
@@ -860,7 +848,7 @@
                     </div>
                 </div>
 
-                <!-- 4. Win + Drag -->
+
                 <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
                     <div class="flex items-center gap-1.5">
                         <kbd class="kbd-key" title="Windows" aria-label="Windows">
@@ -881,7 +869,6 @@
                     </div>
                 </div>
 
-                <!-- 5. Win + T -->
                 <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
                     <div class="flex items-center gap-1.5">
                         <kbd class="kbd-key" title="Windows" aria-label="Windows">
@@ -901,7 +888,7 @@
                     </div>
                 </div>
 
-                <!-- 6. Win + Q -->
+
                 <div class="bg-win-surface rounded-xl border border-win-border p-4 shadow-mica-card space-y-2.5">
                     <div class="flex items-center gap-1.5">
                         <kbd class="kbd-key" title="Windows" aria-label="Windows">
@@ -923,13 +910,11 @@
             </div>
         </section>
 
-        <!-- =========================================================
-             4. DOWNLOAD & SUPPORT ROW (COMPACT 2-COLUMN)
-             ========================================================= -->
+
         <section id="download" class="py-10 lg:py-12">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
-                <!-- Left: Direct Download Card -->
+
                 <div
                     class="lg:col-span-7 bg-win-surface rounded-xl border border-win-border p-5 sm:p-6 shadow-mica-card flex flex-col gap-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -939,7 +924,7 @@
                             • x64</span>
                     </div>
 
-                    <!-- Download Block 1: Microsoft Store -->
+
                     <div
                         class="rounded-lg bg-[#F7F9FC] border border-win-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex items-start gap-3 min-w-0">
@@ -969,7 +954,7 @@
                         </a>
                     </div>
 
-                    <!-- Download Block 2: GitHub Releases -->
+
                     <div
                         class="rounded-lg bg-[#F7F9FC] border border-win-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex items-start gap-3 min-w-0">
@@ -1001,12 +986,12 @@
 
                 </div>
 
-                <!-- Right: Developer & Support Card -->
+
                 <div id="support"
                     class="lg:col-span-5 bg-win-surface rounded-xl border border-win-border p-5 sm:p-6 shadow-mica-card flex flex-col justify-between gap-5">
                     <div class="space-y-4">
                         <div class="flex items-center gap-3.5">
-                            <!-- Avatar (./Assets/avatar.jpg dengan fallback SVG) -->
+  
                             <div data-asset="devAvatar" data-asset-class="w-full h-full" data-asset-fit="cover"
                                 data-asset-alt="Developer Avatar"
                                 class="w-14 h-14 rounded-full bg-slate-100 border border-win-border flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
@@ -1025,7 +1010,7 @@
                         </p>
                     </div>
 
-                    <!-- Clean Monochrome/Subtle Links -->
+    
                     <div class="grid grid-cols-2 gap-2">
                         <a href="https://github.com/aeriforion" target="_blank" rel="noopener noreferrer"
                             class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#F7F9FC] hover:bg-slate-100 border border-win-border text-xs font-semibold text-win-text transition-colors">
@@ -1072,9 +1057,7 @@
 
     </main>
 
-    <!-- =========================================================
-         5. MINIMAL FOOTER
-         ========================================================= -->
+
     <footer class="border-t border-win-border bg-[#E9EEF5]/70">
         <div
             class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-win-subtext">
@@ -1115,9 +1098,7 @@
         </div>
     </footer>
 
-    <!-- =========================================================
-         FALLBACK MODAL (Jika slot download belum diisi URL)
-         ========================================================= -->
+
     <div id="downloadModal"
         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
         <div class="bg-white border border-win-border rounded-xl max-w-md w-full p-5 shadow-xl space-y-3">
@@ -1139,33 +1120,29 @@
         </div>
     </div>
 
-    <!-- =========================================================
-         JAVASCRIPT: ASSETS, DOWNLOADS, I18N & LIVE UI SIMULATOR
-         ========================================================= -->
+
     <script>
-        // 1. Konfigurasi Aset Kustom (folder ./Assets)
-        // Kosongkan nilai ('') untuk memakai fallback SVG bawaan di HTML.
+
         const SITE_ASSETS = {
             appLogo: './Assets/icon-256.png',        // kotak 1:1 transparan (dipakai 16-40px)
             favicon: './Assets/favicon-32.png',      // turunan icon.png
             devAvatar: './Assets/avatar.jpg',        // 160x160, sudah di-flatten
             github: './Assets/github.png',           // GitHub mark 512x512 transparan
             instagram: './Assets/instagram.png',     // 64x64 (cukup untuk 14px @2x)
-            saweria: './Assets/saweria.png',         // maskot resmi Saweria, 512x512 transparan
+            saweria: './Assets/saweria.png',         // Saweria, 512x512 transparan
             kofi: './Assets/ko-fi.png',              // 512x512 square, full-bleed
             store: './Assets/ms-store.webp',         // ikon Microsoft Store
             ogImage: './Assets/og-image.png',        // 1200x630 untuk social preview
-            winKeyIcon: '' // opsional: isi path ikon tombol Win
+            winKeyIcon: '' 
         };
 
-        // 2. Konfigurasi Link Download
+
         const DOWNLOAD_LINKS = {
             installer: 'https://github.com/aeriforion/winscroll-desktop/releases',
             store: 'ms-windows-store://pdp/?productid=9pjhv7nhd48z'
         };
 
-        // Terapkan aset kustom ke setiap slot [data-asset] dengan fallback otomatis ke SVG bawaan.
-        // Slot bisa berupa elemen <svg> (diganti langsung) atau container (gambar dimasukkan ke dalamnya).
+
         function applyCustomAssets() {
             const favSrc = (SITE_ASSETS.favicon || SITE_ASSETS.appLogo || '').trim();
             const favEl = document.getElementById('siteFavicon');
@@ -1173,7 +1150,7 @@
                 favEl.href = favSrc;
             }
 
-            // Sinkronkan gambar social preview ke URL absolut agar bisa dibaca crawler.
+
             const ogSrc = (SITE_ASSETS.ogImage || '').trim();
             if (ogSrc) {
                 let ogAbs = ogSrc;
@@ -1236,12 +1213,12 @@
             }
         }
 
-        // State Global
+
         let currentLang = 'en';
         let uiMasterActive = true;
         let uiTaskbarHidden = false;
 
-        // Kamus Dwibahasa (ID & EN)
+
         const translations = {
             id: {
                 navShortcuts: 'Pintasan',
@@ -1415,7 +1392,7 @@
             }
         };
 
-        // Pengalih Bahasa
+
         function toggleLanguage() {
             currentLang = currentLang === 'id' ? 'en' : 'id';
             applyLanguage();
@@ -1435,7 +1412,7 @@
                 }
             });
 
-            // Sinkronkan status Master Switch Live UI
+
             const uiSub = document.getElementById('uiHeaderSubtitle');
             const uiLabel = document.getElementById('uiMasterLabel');
             if (uiSub) uiSub.textContent = uiMasterActive ? dict.uiSubActive : dict.uiSubInactive;
@@ -1447,7 +1424,7 @@
             }
         }
 
-        // Sinkronkan semua tautan Microsoft Store dari DOWNLOAD_LINKS
+
         function applyStoreLink() {
             const storeUrl = (DOWNLOAD_LINKS.store || '').trim();
             if (!storeUrl) return;
@@ -1456,15 +1433,13 @@
             });
         }
 
-        // Toggle Menu Mobile
+  
         function toggleMobileMenu() {
             const menu = document.getElementById('mobileMenu');
             if (menu) menu.classList.toggle('hidden');
         }
 
-        // =========================================================
-        // LIVE UI SIMULATOR CONTROLS
-        // =========================================================
+
         function uiAddLog(message) {
             const logEl = document.getElementById('uiLogText');
             if (!logEl) return;
@@ -1575,7 +1550,7 @@
             uiAddTranslatedLog(uiTaskbarHidden ? 'uiLogTaskbarHide' : 'uiLogTaskbarShow');
         }
 
-        // Handler Download Langsung
+
         function handleDownload(type, fallbackFilename) {
             const url = (DOWNLOAD_LINKS[type] || '').trim();
             if (url) {
@@ -1614,7 +1589,7 @@
             if (e.key === 'Escape') closeDownloadModal();
         });
 
-        // Inisialisasi
+
         document.addEventListener('DOMContentLoaded', () => {
             applyCustomAssets();
             applyStoreLink();
